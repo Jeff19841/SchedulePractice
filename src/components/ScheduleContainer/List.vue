@@ -11,8 +11,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['handleEdit', 'handleDelete', 'handleAddMission'])
-function handleEdit(date, item, index) {
-  emit('handleEdit', { date, item, index })
+function handleEdit(selectedPlan) {
+  emit('handleEdit', selectedPlan)
 }
 
 function handleDelete(date, index) {
@@ -33,7 +33,7 @@ const isNoMission = () => {
 </script>
 <template>
   <div class="pt-3">
-    <div class="mb-4 flex min-h-[230px] bg-[#D9D9D9] md:bg-blue-100">
+    <div class="mb-4 flex min-h-[230px] bg-[#D9D9D9]">
       <!-- 左半部：日期、＋號 -->
       <div class="flex max-w-[100px] flex-col items-center justify-between border-r-2 pb-2">
         <span class="px-4 text-2xl">{{ props.chosenDay.day }}</span>
@@ -48,39 +48,38 @@ const isNoMission = () => {
       <!-- 右側：內容 -->
       <div class="w-full">
         <!-- 有mission -->
+        <!-- v-show="!isNoMission()" -->
         <div
           v-for="dayList in props.scheduleList"
-          v-show="!isNoMission()"
-          :key="props.scheduleList.id"
+          :key="props.scheduleList.length"
           class="mt-1 flex w-full flex-col gap-4 rounded-2xl px-2"
         >
-          <!-- mission項目 -->
-          <div
-            v-for="(mission, index) in dayList.items"
-            :key="index"
-            v-if="props.isSameDay(dayList)"
-            v-show="dayList.items"
-            class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50"
-          >
-            <!-- 時間 -->
+          <div class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50">
+            <!-- 時間表 -->
             <div class="flex flex-col items-center justify-center">
-              <span>{{ mission.startTime }}</span>
+              <span>{{ dayList.startDate.month }}/{{ dayList.startDate.day }}</span>
+              <span>{{ dayList.startDate.time }}</span>
               <span>|</span>
-              <span>{{ mission.endTime }}</span>
-              <span></span>
+              <span>{{ dayList.endDate.month }}/{{ dayList.endDate.day }}</span>
+              <span>{{ dayList.endDate.time }}</span>
             </div>
-            <div class="col-span-2 min-h-2 overflow-x-auto">{{ mission.content }}</div>
+
+            <!-- content -->
+            <div class="col-span-2 min-h-2 overflow-x-auto">{{ dayList.content }}</div>
+
+            <!-- 編輯、刪除 -->
             <div class="hidden gap-2 group-hover:flex">
-              <pencil @click="handleEdit(dayList.date, mission, index)" class="cursor-pointer" />
-              <trash-can @click="handleDelete(dayList.date, index)" class="cursor-pointer" />
+              <pencil @click="handleEdit(dayList)" class="cursor-pointer" />
+              <trash-can @click="handleDelete(dayList)" class="cursor-pointer" />
             </div>
           </div>
         </div>
+
         <!-- 無mission -->
-        <div v-show="isNoMission()" class="flex h-full w-full items-center justify-center">
+        <!-- <div v-show="isNoMission()" class="flex h-full w-full items-center justify-center">
           <p v-show="props.chosenDay.day === null" class="text-2xl">請選擇日期</p>
           <p class="text-2xl" v-show="props.chosenDay.day !== null">今天還沒有任何安排</p>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>

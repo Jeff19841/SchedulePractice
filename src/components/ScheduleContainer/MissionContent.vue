@@ -103,11 +103,11 @@ const rulesFuc = () => {
 
   // 沒內容＋結束時間<開始時間
   if (scheduleContent.value === null || scheduleContent.value === '') {
-    if (start >= end) return '請填寫行程名稱，結束日期不可大於開始日期'
+    if (start > end) return '請填寫行程名稱，結束日期不可大於開始日期'
     else {
       return '請填寫行程名稱'
     }
-  } else if (start >= end) {
+  } else if (start > end) {
     return '結束日期不可大於開始日期'
   } else return null
 }
@@ -115,6 +115,8 @@ const rulesFuc = () => {
 // 監視整日checkbox，時間為00:00~23:59
 watch(isAlldayCheckBox, () => {
   if (isAlldayCheckBox.value === true) {
+    console.log(missionTime.value)
+
     missionTime.value.startTime = '00:00'
     missionTime.value.endTime = '23:59'
   }
@@ -129,14 +131,6 @@ watch(
     }
   },
 )
-
-// isAlldayCheckBox變化就觸發
-function isAllDayFunc() {
-  if (isAlldayCheckBox.value === true) {
-    missionTime.value.startTime = '00:00'
-    missionTime.value.endTime = '24:00'
-  }
-}
 </script>
 
 <template>
@@ -159,12 +153,7 @@ function isAllDayFunc() {
         <!-- 整天 -->
         <div class="flex items-center justify-between bg-[#D9D9D9]">
           <p>整天</p>
-          <input
-            type="checkbox"
-            class="size-8 bg-[#D9D9D9]"
-            v-model="isAlldayCheckBox"
-            @change="isAllDayFunc"
-          />
+          <input type="checkbox" class="size-8 bg-[#D9D9D9]" v-model="isAlldayCheckBox" />
         </div>
 
         <div v-show="!isAlldayCheckBox" class="bg-[#D9D9D9]">
@@ -182,14 +171,14 @@ function isAllDayFunc() {
                 type="time"
                 v-model="missionTime.startTime"
                 @click.prevent="changeShowTimeListRefMode('startTime')"
-                class="h-6 w-20 rounded-2xl bg-[#EEEEEE] px-2"
+                class="h-6 w-32 rounded-2xl bg-[#EEEEEE] px-2"
               />
             </div>
             <p>-</p>
             <div class="flex flex-col items-center gap-3">
               <button
                 @click="handleMissionDate('arrangeEndDate')"
-                class="h-6 w-28 rounded-2xl bg-[#EEEEEE] px-2"
+                class="h-6 w-28 rounded-2xl bg-[#EEEEEE] px-2 text-center"
               >
                 {{ missionTime.endMonth }}月{{ missionTime.endDay }}日
               </button>
@@ -198,7 +187,7 @@ function isAllDayFunc() {
                 type="time"
                 v-model="missionTime.endTime"
                 @click.prevent="changeShowTimeListRefMode('endTime')"
-                class="h-6 w-20 rounded-2xl bg-[#EEEEEE] px-2"
+                class="h-6 w-32 rounded-2xl bg-[#EEEEEE] px-2"
               />
             </div>
           </div>

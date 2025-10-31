@@ -17,6 +17,8 @@
           <button class="" @click="handleDay(day)">
             {{ day }}
           </button>
+
+          <!--  提示有無任務點 -->
           <div
             class="h-2 w-2 rounded-2xl"
             :class="isMissionDay(day) ? 'bg-amber-500' : 'none'"
@@ -68,15 +70,16 @@ const isChosenDay = (day) => {
   }
 }
 
-// 那天有無mission
+//TODO 那天有無mission
 const isMissionDay = (day) => {
   const targetDay = props.copyScheduleList.find((item) => {
     const SameMonth =
-      item.date.year === props.clickedMon.year && item.date.month === props.clickedMon.month
-    const sameDay = item.date.day === day
+      item.startDate.year === props.clickedMon.year &&
+      item.startDate.month === props.clickedMon.month
+    const sameDay = item.startDate.day === day
     return SameMonth && sameDay
   })
-  return targetDay?.items !== undefined && targetDay?.items?.length > 0
+  return targetDay?.content !== undefined && targetDay?.content?.length > 0
 }
 
 function handleDay(day) {

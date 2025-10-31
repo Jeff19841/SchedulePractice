@@ -11,10 +11,17 @@ const props = defineProps({
 
 const copyScheduleList = defineModel('copyScheduleList')
 const pageStatus = defineModel('pageStatus')
-const scheduleList = ref([]) // 所有行事曆
-const scheduleContent = ref(null) // 新增行程輸入匡變數
+const scheduleList = ref([
+  {
+    id: 1,
+    startDate: { year: 114, month: '10', day: '31', time: '10:34' },
+    endDate: { year: 114, month: '10', day: '31', time: '10:34' },
+    content: 'mm',
+  },
+]) // 所有行事曆
+const scheduleContent = ref(null) // 新增行程輸入框變數
+const missionId = ref(0)
 const componentMode = ref('normal') // normal,edit,add
-// TODO
 const missionDateMode = ref('normal') // normal,arrangeStartDate,arrangeEndDate，控制我在點選新增mission input日期是否要匡日期或是更改另外一天
 const selectedItem = ref() // 保存所選行程
 const missionTime = ref({
@@ -33,9 +40,9 @@ const missionTime = ref({
 // 判斷年月日是否同天的回調
 const isSameDay = (val) => {
   return (
-    val.date.year === props.chosenDay.year &&
-    val.date.month === props.chosenDay.month &&
-    val.date.day === props.chosenDay.day
+    val.startDate.year === props.chosenDay.year &&
+    val.startDate.month === props.chosenDay.month &&
+    val.startDate.day === props.chosenDay.day
   )
 }
 
@@ -46,30 +53,28 @@ function handleDone() {
     return
   }
 
-  // 相同日期
-  const target = scheduleList.value.find((item) => isSameDay(item))
+  missionId.value++
 
-  if (target) {
-    target.items.push({
-      startTime: missionTime.value.startTime,
-      endTime: missionTime.value.endTime,
-      content: scheduleContent.value,
-    })
-  } else {
-    scheduleList.value.push({
-      date: { year: props.chosenDay.year, month: props.chosenDay.month, day: props.chosenDay.day },
-      items: [
-        {
-          startTime: missionTime.value.startTime,
-          endTime: missionTime.value.endTime,
-          content: scheduleContent.value,
-        },
-      ],
-    })
-  }
+  scheduleList.value.push({
+    id: missionId.value,
+    startDate: {
+      year: missionTime.value.startYear,
+      month: missionTime.value.startMonth,
+      day: missionTime.value.startDay,
+      time: missionTime.value.startTime,
+    },
+    endDate: {
+      year: missionTime.value.endYear,
+      month: missionTime.value.endMonth,
+      day: missionTime.value.endDay,
+      time: missionTime.value.endTime,
+    },
+    content: scheduleContent.value,
+  })
 
   // 結束切回normal
   componentMode.value = 'normal'
+  console.log('目前成功')
 }
 
 function handleCancel() {
@@ -78,18 +83,19 @@ function handleCancel() {
 
 function handleDoneEdit() {
   const targetDay = scheduleList.value.find((item) => {
-    const isSameDay = item.date === selectedItem.value[0]
-    const isSameMission = item.items.includes(selectedItem.value[1])
-    return isSameDay && isSameMission
+    return item.id === selectedItem.value.id
   })
 
-  console.log(scheduleContent.value)
-
   // 修改時間與內容
-  targetDay.items[0].startTime = JSON.parse(JSON.stringify(missionTime.value.startTime))
-  targetDay.items[0].endTime = JSON.parse(JSON.stringify(missionTime.value.endTime))
-  targetDay.items[0].content = scheduleContent.value
-  selectedItem.value = []
+  targetDay.startDate.year = missionTime.value.startYear
+  targetDay.startDate.month = missionTime.value.startMonth
+  targetDay.startDate.day = missionTime.value.startDay
+  targetDay.startDate.time = missionTime.value.startTime
+  targetDay.endDate.year = missionTime.value.endYear
+  targetDay.endDate.month = missionTime.value.endMonth
+  targetDay.endDate.day = missionTime.value.endDay
+  targetDay.endDate.time = missionTime.value.endTime
+  targetDay.content = scheduleContent.value
 
   componentMode.value = 'normal'
 }
@@ -98,9 +104,9 @@ function handleEdit(selectedPlan) {
   componentMode.value = 'edit'
 
   // 把子組件中的值在父組件中紀錄
-  scheduleContent.value = selectedPlan.item.content
-  selectedItem.value = [selectedPlan.date, selectedPlan.item, selectedPlan.index]
-  console.log(selectedItem.value)
+  scheduleContent.value = selectedPlan.content
+
+  selectedItem.value = selectedPlan
 }
 
 function handleAddMission() {
@@ -192,8 +198,8 @@ watch(
       missionTime.value.startTime = `${startHour}:${startMin}`
       missionTime.value.endTime = `${startHour}:${startMin}`
     } else {
-      missionTime.value.startTime = selectedItem.value[1].startTime
-      missionTime.value.endTime = selectedItem.value[1].endTime
+      missionTime.value.startTime = selectedItem.value.startDate.time
+      missionTime.value.endTime = selectedItem.value.endDate.time
     }
   },
 )
@@ -216,6 +222,13 @@ watch(
 
 <template>
   <div class="w-[70vw] max-w-[500px] min-w-[400px] rounded-b-2xl bg-[#D9D9D9]">
+    <!-- TODO 檢查待刪區 -->
+    {{ scheduleList }}
+    <hr />
+    {{ selectedItem }}
+    <hr />
+    {{ componentMode }}
+
     <!-- 表單 -->
     <list
       v-show="componentMode === 'normal' && pageStatus.isShowDayRef === true"
