@@ -14,13 +14,13 @@ const pageStatus = defineModel('pageStatus')
 const scheduleList = ref([
   {
     id: 1,
-    startDate: { year: 114, month: '10', day: '31', time: '10:34' },
-    endDate: { year: 114, month: '10', day: '31', time: '10:34' },
-    content: 'mm',
+    startDate: { year: 114, month: '10', day: '31', time: '00:00' },
+    endDate: { year: 114, month: '10', day: '31', time: '23:59' },
+    content: 'qweqwe',
   },
 ]) // 所有行事曆
 const scheduleContent = ref(null) // 新增行程輸入框變數
-const missionId = ref(0)
+const missionId = ref()
 const componentMode = ref('normal') // normal,edit,add
 const missionDateMode = ref('normal') // normal,arrangeStartDate,arrangeEndDate，控制我在點選新增mission input日期是否要匡日期或是更改另外一天
 const selectedItem = ref() // 保存所選行程
@@ -74,7 +74,6 @@ function handleDone() {
 
   // 結束切回normal
   componentMode.value = 'normal'
-  console.log('目前成功')
 }
 
 function handleCancel() {
@@ -122,15 +121,8 @@ function handleAddMission() {
 }
 
 // list上刪除鈕
-function handleDelete(selectedPlan) {
-  selectedItem.value = [selectedPlan.date, selectedPlan.index]
-  const targetDay = scheduleList.value.find((item) => {
-    const isSameDay = item.date === selectedItem.value[0]
-    return isSameDay
-  })
-  if (targetDay) {
-    targetDay.items.splice(selectedItem.value[1], 1)
-  }
+function handleDelete(index) {
+  scheduleList.value.splice(index, 1)
 }
 
 // 將點擊的input值變為mode
@@ -228,6 +220,7 @@ watch(
     {{ selectedItem }}
     <hr />
     {{ componentMode }}
+    <hr />
 
     <!-- 表單 -->
     <list

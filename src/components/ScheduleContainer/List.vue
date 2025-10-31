@@ -15,8 +15,8 @@ function handleEdit(selectedPlan) {
   emit('handleEdit', selectedPlan)
 }
 
-function handleDelete(date, index) {
-  emit('handleDelete', { date, index })
+function handleDelete(index) {
+  emit('handleDelete', index)
 }
 
 function handleAddMission() {
@@ -26,9 +26,37 @@ function handleAddMission() {
 // 返回有無chosenDay相同天且有item存在
 const isNoMission = () => {
   const target = props.scheduleList.find((day) => {
-    return props.isSameDay(day)
+    // day是scheduleList for出的每一個項目
+    let isDayRange = false
+
+    console.log(day)
+    console.log(props.chosenDay)
+    // 如果結束日=開始日
+    if (
+      day.startDate.year === day.endDate.year &&
+      day.startDate.month === day.endDate.month &&
+      day.startDate.day === day.endDate.day
+    ) {
+      console.log(1233123)
+      console.log(typeof day.startDate.month)
+      console.log(typeof props.chosenDay.month)
+
+      isDayRange =
+        day.startDate.year === props.chosenDay.year &&
+        day.startDate.month == props.chosenDay.month &&
+        day.startDate.day == props.chosenDay.day
+      if (isDayRange === true) {
+        return isDayRange
+      }
+    }
+    // 如果開始日跟結束日不同
+    else {
+      return false
+    }
   })
-  return !target?.items || target.items.length === 0
+  console.log(target)
+
+  return target === undefined
 }
 </script>
 <template>
@@ -50,8 +78,8 @@ const isNoMission = () => {
         <!-- 有mission -->
         <!-- v-show="!isNoMission()" -->
         <div
-          v-for="dayList in props.scheduleList"
-          :key="props.scheduleList.length"
+          v-for="(dayList, index) in props.scheduleList"
+          :key="props.scheduleList.id"
           class="mt-1 flex w-full flex-col gap-4 rounded-2xl px-2"
         >
           <div class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50">
@@ -70,16 +98,16 @@ const isNoMission = () => {
             <!-- 編輯、刪除 -->
             <div class="hidden gap-2 group-hover:flex">
               <pencil @click="handleEdit(dayList)" class="cursor-pointer" />
-              <trash-can @click="handleDelete(dayList)" class="cursor-pointer" />
+              <trash-can @click="handleDelete(index)" class="cursor-pointer" />
             </div>
           </div>
         </div>
 
         <!-- 無mission -->
-        <!-- <div v-show="isNoMission()" class="flex h-full w-full items-center justify-center">
+        <div v-show="isNoMission()" class="flex h-full w-full items-center justify-center">
           <p v-show="props.chosenDay.day === null" class="text-2xl">請選擇日期</p>
           <p class="text-2xl" v-show="props.chosenDay.day !== null">今天還沒有任何安排</p>
-        </div> -->
+        </div>
       </div>
     </div>
   </div>
