@@ -1,0 +1,16 @@
+<template>
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+    <!-- Icon from Feather Icon by Megumi Hano - https://github.com/feathericon/feathericon/blob/master/LICENSE -->
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M3 18L15 6l3 3L6 21H3zM16 5l2-2l3 3l-2.001 2.001z"
+    />
+  </svg>
+</template>
+
+<script>
+export default {
+  name: 'FePencil',
+}
+</script>
