@@ -15,6 +15,7 @@ const missionTime = defineModel('missionTime') // startTime,endTime
 const showTimeListRef = ref(null) // startTime,endTime,null
 const isAlldayCheckBox = ref(false) // 是否整日
 const isShowErrorMsg = ref(false)
+const isShowSelectDateMSg = ref(false)
 
 // 00:00~24:00的時間
 const timeList = computed(() => {
@@ -76,7 +77,6 @@ function changeShowTimeListRefMode(mode) {
   }
 }
 
-// TODO
 function liChooseTime(time) {
   if (showTimeListRef.value === null) {
     return
@@ -86,12 +86,18 @@ function liChooseTime(time) {
   showTimeListRef.value = null
 }
 
+const lastInputVal = ref(null)
 function handleMissionDate(inputVal) {
+  if (inputVal === lastInputVal.value) {
+    isShowSelectDateMSg.value = !isShowSelectDateMSg.value
+  } else {
+    isShowSelectDateMSg.value = true
+  }
+  lastInputVal.value = inputVal
   emit('handleMissionDate', inputVal)
 }
 
 // 返回規則的結果
-// TODO 最後等於給過
 const rulesFuc = () => {
   const start = `${missionTime.value.startYear}${String(missionTime.value.startMonth)}${String(missionTime.value.startDay)}${String(
     missionTime.value.startTime.replace(':', ''),
@@ -117,7 +123,11 @@ watch(isAlldayCheckBox, () => {
   if (isAlldayCheckBox.value === true) {
     console.log(missionTime.value)
 
+    // 若為整日，結束日默認開始日整天
     missionTime.value.startTime = '00:00'
+    missionTime.value.endYear = missionTime.value.startYear
+    missionTime.value.endMonth = missionTime.value.startMonth
+    missionTime.value.endDay = missionTime.value.startDay
     missionTime.value.endTime = '23:59'
   }
 })
@@ -130,6 +140,16 @@ watch(
       isAlldayCheckBox.value = true
     }
   },
+)
+
+// 監視missionTime來更改isShowSelectDateMSg是否為false
+watch(
+  missionTime,
+  () => {
+    isShowSelectDateMSg.value = false
+    lastInputVal.value = null
+  },
+  { deep: true },
 )
 </script>
 
@@ -157,6 +177,9 @@ watch(
         </div>
 
         <div v-show="!isAlldayCheckBox" class="bg-[#D9D9D9]">
+          <p v-show="isShowSelectDateMSg" class="text-center font-normal text-red-500">
+            請選擇日期
+          </p>
           <!--時間button -->
           <div class="mt-3 flex justify-between gap-4 px-4">
             <!-- 開始時間 -->

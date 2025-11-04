@@ -9,9 +9,6 @@ const props = defineProps({
   copyScheduleList: Object,
 })
 
-console.log(typeof props.chosenDay.year)
-console.log(typeof props.chosenDay.month)
-
 const copyScheduleList = defineModel('copyScheduleList')
 const pageStatus = defineModel('pageStatus')
 const scheduleList = ref([]) // 所有行事曆
@@ -48,7 +45,6 @@ function handleDone() {
     componentMode.value = 'normal'
     return
   }
-  console.log(typeof missionTime.value.startMonth)
 
   missionId.value++
 
