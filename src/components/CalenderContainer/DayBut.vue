@@ -38,7 +38,7 @@
   </div>
 </template>
 <script setup>
-import { ref, defineProps } from 'vue'
+import { defineProps } from 'vue'
 import LeftArrow from '../../../public/icons/leftArrow.vue'
 
 const chosenDay = defineModel()
@@ -47,6 +47,7 @@ const props = defineProps({
   copyScheduleList: Object,
   pageStatus: [Object, String],
 })
+
 const emit = defineEmits([
   'toLastMonth',
   'toNextMonth',
@@ -70,16 +71,22 @@ const isChosenDay = (day) => {
   }
 }
 
-//TODO 那天有無mission
+//TODO 那天有無mission以顯示紀錄點
 const isMissionDay = (day) => {
-  const targetDay = props.copyScheduleList.find((item) => {
-    const SameMonth =
-      item.startDate.year === props.clickedMon.year &&
-      item.startDate.month === props.clickedMon.month
-    const sameDay = item.startDate.day === day
-    return SameMonth && sameDay
+  return props.copyScheduleList.some((missionDay) => {
+    const startDateStr = `${missionDay.startDate.year}${String(missionDay.startDate.month).padStart(2, '0')}${String(missionDay.startDate.day).padStart(2, '0')}`
+    const endDateStr = `${missionDay.endDate.year}${String(missionDay.endDate.month).padStart(2, '0')}${String(missionDay.endDate.day).padStart(2, '0')}`
+    // 抓傳進來day以及當前所選的年月
+    const chosenDayStr = `${chosenDay.value.year}${String(chosenDay.value.month).padStart(2, '0')}${String(day).padStart(2, '0')}`
+
+    // 結束日 = 開始日
+    if (startDateStr === endDateStr) {
+      return startDateStr === chosenDayStr
+    }
+
+    // 不同日
+    return startDateStr <= chosenDayStr && chosenDayStr <= endDateStr
   })
-  return targetDay?.content !== undefined && targetDay?.content?.length > 0
 }
 
 function handleDay(day) {

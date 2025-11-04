@@ -11,7 +11,7 @@
           class="w-[10vw] max-w-[60px] rounded-lg border hover:bg-stone-500"
           @click="choseMonth(month)"
         >
-          {{ month }}
+          {{ month }}月
         </button>
       </div>
     </div>

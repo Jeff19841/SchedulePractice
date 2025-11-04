@@ -14,20 +14,7 @@ console.log(typeof props.chosenDay.month)
 
 const copyScheduleList = defineModel('copyScheduleList')
 const pageStatus = defineModel('pageStatus')
-const scheduleList = ref([
-  {
-    id: 1,
-    startDate: { year: 114, month: 11, day: 3, time: '00:00' },
-    endDate: { year: 114, month: 11, day: 3, time: '23:59' },
-    content: 'qweqwe',
-  },
-  {
-    id: 2,
-    startDate: { year: 114, month: 11, day: 4, time: '00:00' },
-    endDate: { year: 114, month: 11, day: 6, time: '23:59' },
-    content: 'qweasdaczxc',
-  },
-]) // 所有行事曆
+const scheduleList = ref([]) // 所有行事曆
 const scheduleContent = ref(null) // 新增行程輸入框變數
 const missionId = ref(scheduleList.value.length)
 const componentMode = ref('normal') // normal,edit,add
@@ -224,14 +211,6 @@ watch(
 
 <template>
   <div class="w-[70vw] max-w-[500px] min-w-[400px] rounded-b-2xl bg-[#D9D9D9]">
-    <!-- TODO 檢查待刪區 -->
-    {{ scheduleList }}
-    <hr />
-    {{ selectedItem }}
-    <hr />
-    {{ componentMode }}
-    <hr />
-
     <!-- 表單 -->
     <list
       v-show="componentMode === 'normal' && pageStatus.isShowDayRef === true"

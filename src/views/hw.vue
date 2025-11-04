@@ -30,7 +30,6 @@ function missionDateModeToNormal() {
 <template>
   <div class="flex min-h-screen w-screen flex-col items-center justify-center bg-gray-200">
     <div class="flex items-center justify-center gap-2">
-      {{ pageStatus.isShowDayRef }}
       <button
         @click="pageRef.isShowCalender = !pageRef.isShowCalender"
         class="rounded-2xl bg-[#EEEEEE] p-4"
