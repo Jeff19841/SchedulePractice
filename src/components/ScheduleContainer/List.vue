@@ -70,11 +70,11 @@ const isTodayMission = (dayLi) => {
           v-for="(dayList, index) in props.scheduleList"
           v-show="isMission()"
           :key="props.scheduleList.id"
-          class="mt-1 flex w-full flex-col gap-4 rounded-2xl px-2"
+          class="mt-1 flex w-full flex-col rounded-2xl px-2"
         >
           <div
             v-show="isTodayMission(dayList)"
-            class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50"
+            class="group my-4 grid grid-cols-4 items-center justify-between hover:bg-amber-50"
           >
             <!-- 時間表 -->
             <div class="flex flex-col items-center justify-center">
