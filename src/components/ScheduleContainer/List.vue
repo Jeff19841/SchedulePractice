@@ -23,40 +23,29 @@ function handleAddMission() {
   emit('handleAddMission')
 }
 
-// 返回有無chosenDay相同天且有item存在
-const isNoMission = () => {
-  const target = props.scheduleList.find((day) => {
-    // day是scheduleList for出的每一個項目
-    let isDayRange = false
+// 判斷是否在日期內
+const isSameDayRule = (startDate, endDate, chosenDay) => {
+  const startDateStr = `${startDate.year}${String(startDate.month).padStart(2, '0')}${String(startDate.day).padStart(2, '0')}`
+  const endDateStr = `${endDate.year}${String(endDate.month).padStart(2, '0')}${String(endDate.day).padStart(2, '0')}`
+  const chosenDayStr = `${chosenDay.year}${String(chosenDay.month).padStart(2, '0')}${String(chosenDay.day).padStart(2, '0')}`
 
-    console.log(day)
-    console.log(props.chosenDay)
-    // 如果結束日=開始日
-    if (
-      day.startDate.year === day.endDate.year &&
-      day.startDate.month === day.endDate.month &&
-      day.startDate.day === day.endDate.day
-    ) {
-      console.log(1233123)
-      console.log(typeof day.startDate.month)
-      console.log(typeof props.chosenDay.month)
+  // 結束日 = 開始日
+  if (startDateStr === endDateStr) {
+    return startDateStr === chosenDayStr
+  }
 
-      isDayRange =
-        day.startDate.year === props.chosenDay.year &&
-        day.startDate.month == props.chosenDay.month &&
-        day.startDate.day == props.chosenDay.day
-      if (isDayRange === true) {
-        return isDayRange
-      }
-    }
-    // 如果開始日跟結束日不同
-    else {
-      return false
-    }
-  })
-  console.log(target)
+  // 不同日
+  return startDateStr <= chosenDayStr && chosenDayStr <= endDateStr
+}
 
-  return target === undefined
+const isMission = () => {
+  return props.scheduleList.some((day) =>
+    isSameDayRule(day.startDate, day.endDate, props.chosenDay),
+  )
+}
+
+const isTodayMission = (dayLi) => {
+  return isSameDayRule(dayLi.startDate, dayLi.endDate, props.chosenDay)
 }
 </script>
 <template>
@@ -76,13 +65,17 @@ const isNoMission = () => {
       <!-- 右側：內容 -->
       <div class="w-full">
         <!-- 有mission -->
-        <!-- v-show="!isNoMission()" -->
+        <!--  -->
         <div
           v-for="(dayList, index) in props.scheduleList"
+          v-show="isMission()"
           :key="props.scheduleList.id"
           class="mt-1 flex w-full flex-col gap-4 rounded-2xl px-2"
         >
-          <div class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50">
+          <div
+            v-show="isTodayMission(dayList)"
+            class="group grid grid-cols-4 items-center justify-between hover:bg-amber-50"
+          >
             <!-- 時間表 -->
             <div class="flex flex-col items-center justify-center">
               <span>{{ dayList.startDate.month }}/{{ dayList.startDate.day }}</span>
@@ -104,7 +97,7 @@ const isNoMission = () => {
         </div>
 
         <!-- 無mission -->
-        <div v-show="isNoMission()" class="flex h-full w-full items-center justify-center">
+        <div v-show="!isMission()" class="flex h-full w-full items-center justify-center">
           <p v-show="props.chosenDay.day === null" class="text-2xl">請選擇日期</p>
           <p class="text-2xl" v-show="props.chosenDay.day !== null">今天還沒有任何安排</p>
         </div>

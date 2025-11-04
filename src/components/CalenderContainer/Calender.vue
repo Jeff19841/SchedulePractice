@@ -31,9 +31,9 @@
 </template>
 <script setup>
 import { ref, defineProps, computed, watch } from 'vue'
-import DayBut from './dayBut.vue'
-import MonthBut from './monthBut.vue'
-import YearsBut from './yearsBut.vue'
+import DayBut from './DayBut.vue'
+import MonthBut from './MonthBut.vue'
+import YearsBut from './YearsBut.vue'
 
 const chosenDay = defineModel('chosenDay')
 const pageStatus = defineModel('pageStatus')

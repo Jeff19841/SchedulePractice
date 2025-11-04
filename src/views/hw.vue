@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import Calender from '@/components/CalenderContainer/calender.vue'
+import Calender from '@/components/CalenderContainer/Calender.vue'
 import ScheduleContent from '@/components/ScheduleContainer/ScheduleContent.vue'
 import InputPrc from '@/components/ScheduleContainer/inputPrc.vue'
 const now = new Date()

@@ -9,31 +9,40 @@ const props = defineProps({
   copyScheduleList: Object,
 })
 
+console.log(typeof props.chosenDay.year)
+console.log(typeof props.chosenDay.month)
+
 const copyScheduleList = defineModel('copyScheduleList')
 const pageStatus = defineModel('pageStatus')
 const scheduleList = ref([
   {
     id: 1,
-    startDate: { year: 114, month: '10', day: '31', time: '00:00' },
-    endDate: { year: 114, month: '10', day: '31', time: '23:59' },
+    startDate: { year: 114, month: 11, day: 3, time: '00:00' },
+    endDate: { year: 114, month: 11, day: 3, time: '23:59' },
     content: 'qweqwe',
+  },
+  {
+    id: 2,
+    startDate: { year: 114, month: 11, day: 4, time: '00:00' },
+    endDate: { year: 114, month: 11, day: 6, time: '23:59' },
+    content: 'qweasdaczxc',
   },
 ]) // 所有行事曆
 const scheduleContent = ref(null) // 新增行程輸入框變數
-const missionId = ref()
+const missionId = ref(scheduleList.value.length)
 const componentMode = ref('normal') // normal,edit,add
 const missionDateMode = ref('normal') // normal,arrangeStartDate,arrangeEndDate，控制我在點選新增mission input日期是否要匡日期或是更改另外一天
 const selectedItem = ref() // 保存所選行程
 const missionTime = ref({
   // 開始年月日時間
   startYear: props.chosenDay.year,
-  startMonth: `${String(props.chosenDay.month).padStart(2, '0')}`,
-  startDay: `${String(props.chosenDay.day).padStart(2, '0')}`,
+  startMonth: props.chosenDay.month,
+  startDay: props.chosenDay.day,
   startTime: `${String(props.now.getHours()).padStart(2, '0')}:${String(props.now.getMinutes()).padStart(2, '0')}`,
   // 結束年日月時間
   endYear: props.chosenDay.year,
-  endMonth: `${String(props.chosenDay.month).padStart(2, '0')}`,
-  endDay: `${String(props.chosenDay.day).padStart(2, '0')}`,
+  endMonth: props.chosenDay.month,
+  endDay: props.chosenDay.day,
   endTime: `${String(props.now.getHours()).padStart(2, '0')}:${String(props.now.getMinutes()).padStart(2, '0')}`,
 })
 
@@ -52,21 +61,22 @@ function handleDone() {
     componentMode.value = 'normal'
     return
   }
+  console.log(typeof missionTime.value.startMonth)
 
   missionId.value++
 
   scheduleList.value.push({
     id: missionId.value,
     startDate: {
-      year: missionTime.value.startYear,
-      month: missionTime.value.startMonth,
-      day: missionTime.value.startDay,
+      year: Number(missionTime.value.startYear),
+      month: Number(missionTime.value.startMonth),
+      day: Number(missionTime.value.startDay),
       time: missionTime.value.startTime,
     },
     endDate: {
-      year: missionTime.value.endYear,
-      month: missionTime.value.endMonth,
-      day: missionTime.value.endDay,
+      year: Number(missionTime.value.endYear),
+      month: Number(missionTime.value.endMonth),
+      day: Number(missionTime.value.endDay),
       time: missionTime.value.endTime,
     },
     content: scheduleContent.value,
